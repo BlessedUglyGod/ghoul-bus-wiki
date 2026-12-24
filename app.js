@@ -68,7 +68,7 @@ function directory(){
  return chips([["all","Все|All"],...Object.entries(groups)])+Object.entries(groups).filter(([g])=>filter==="all"||g===filter).map(([g,s])=>heading(s)+rows(Object.keys(articles).filter(id=>articles[id].group===g))).join("")+(filter==="all"?heading("Бонусы|Extras")+rows(["codes","donate"]):"")
 }
 function codesPage(){
- const steps=["Скопируйте код и запустите Ghoul Bus в Roblox.|Copy a code and launch Ghoul Bus on Roblox.","На автовокзале откройте «Коды» до отправления.|At the terminal, open Codes before departure.","Вставьте код и нажмите «Получить». Дождитесь подтверждения.|Paste the code, press Redeem and wait for confirmation.","При входе в рейс бонус поступит из игровой почты. Если рюкзак полон, осмотрите землю рядом с собой.|When you join a trip, the gift arrives through in-game mail. If your bag is full, check the ground near you."];
+ const steps=["Скопируйте код и запустите Ghoul Bus в Roblox.|Copy a code and launch Ghoul Bus on Roblox.","До отправления нажмите «Коды» на автовокзале. На клавиатуре можно нажать H.|Before departure, select Codes at the terminal or press H on your keyboard.","Вставьте код и нажмите «Получить». Дождитесь подтверждения.|Paste the code, press Redeem and wait for confirmation.","При входе в рейс бонус поступит из игровой почты. Если рюкзак полон, осмотрите землю рядом с собой.|When you join a trip, the gift arrives through in-game mail. If your bag is full, check the ground near you."];
  return vouchers()+`<div class="split"><article>${heading("Как получить награду|How to redeem")}<ol>${steps.map(s=>"<li>"+t(s)+"</li>").join("")}</ol>${play()}</article><aside class="pane"><h3>${t("Если код не сработал|Troubleshooting")}</h3><p>${t("Один код можно ввести один раз на аккаунт. Регистр букв не имеет значения. Проверьте написание и срок действия.|Each account can redeem a code once. Letter case does not matter. Check spelling and expiration.")}</p><p>${t("Если почта переполнена, сначала зайдите в рейс и получите старые подарки. Затем вернитесь на вокзал.|If the inbox is full, join a trip to collect your previous gifts, then return to the terminal.")}</p></aside></div>`
 }
 function support(){
@@ -87,13 +87,28 @@ function chart(){
  return "";
 }
 function figure(pic,label){return `<button class="figure" data-zoom="${pic}" aria-label="${t("Увеличить|Enlarge")} · ${label}">${photo(pic,label)}${icon("zoom")}</button>`}
+function paragraph(str){
+ const dictionary=lang==="en"?{
+ "driver":"driver","backpack":"bag","Inspector":"inspector","Hitchhiker":"hitchhiker","gas station":"gas","terminal":"station","depot":"depot","revolver":"revolver","lever rifle":"lever","elephant gun":"elephant","shotgun":"shotgun","tunnel":"tunnel","roof coffin":"cargo","crew":"crew","shop":"shop","wardrobe":"skins","settings":"controls","Intro":"modes","Night Shift":"modes","Last Trip":"modes"
+ }:{
+ "водитель":"driver","водителю":"driver","водителя":"driver","рюкзак":"bag","рюкзаку":"bag","рюкзаке":"bag","Контролёр":"inspector","Контролёра":"inspector","Попутчик":"hitchhiker","Попутчика":"hitchhiker","заправка":"gas","заправке":"gas","автовокзал":"station","автовокзале":"station","депо":"depot","револьвер":"revolver","револьвера":"revolver","рычажная винтовка":"lever","слонобой":"elephant","слонобоя":"elephant","дробовик":"shotgun","тоннель":"tunnel","тоннеле":"tunnel","гроб":"cargo","экипаж":"crew","лавке":"shop","гардероб":"skins","гардеробе":"skins","настройках":"controls","Интро":"modes","Ночная смена":"modes","Последний рейс":"modes"
+ };
+ const terms=new Map(Object.entries(dictionary).map(([k,v])=>[k.toLowerCase(),v]));
+ const used=new Set([page]);
+ const re=new RegExp("(^|[^\\p{L}])("+Object.keys(dictionary).join("|")+")(?![\\p{L}])","giu");
+ return t(str).replace(re,(whole,before,word)=>{
+  const id=terms.get(word.toLowerCase());
+  if(!id||used.has(id)||used.size>=3)return whole;
+  used.add(id);return before+link(id,word,"inline");
+ });
+}
 function article(a){
  const marked=bookmarks.has(page);
  return `<div class="split story"><article>
  <div class="kicker"><span></span>${t(groups[a.group])}</div>
  <div class="title"><h1>${title(page)}</h1>${action("tag","data-bookmark",marked?"Удалить из избранного|Remove bookmark":"В избранное|Bookmark",marked?"marked":"")}</div>
  <p class="lead">${t(a.lead)}</p><div id="chart">${chart()}</div>
- ${a.sections.map(([s,p,pic])=>`<h2>${t(s)}</h2><p>${t(p)}</p>${pic?figure(pic,t(s)):""}`).join("")}</article>
+ ${a.sections.map(([s,p,pic])=>`<h2>${t(s)}</h2><p>${paragraph(p)}</p>${pic?figure(pic,t(s)):""}`).join("")}</article>
  <aside><div class="pane info">${figure(a.pic,title(page))}<h3>${title(page)}</h3>
  <dl>${a.stats.map(([k,v])=>`<div><dt>${t(k)}</dt><dd>${t(v)}</dd></div>`).join("")}</dl></div></aside>
  </div>${heading("Читайте также|Related articles")}${rows(a.related)}`;
@@ -123,7 +138,7 @@ const norm=s=>String(s).toLowerCase().replaceAll("ё","е").replace(/[^\p{L}\p{N
 function matches(q){
  const keys=norm(q).split(" ");
  if(!keys[0])return ["start","controls","codes","weapons","route","driver"];
- const extra={codes:codes.flat()+" промокод промокоды бонусы купоны бонус bonus redeem promo gifts",items:loot.flat()+" лут loot",weapons:ammo+" оружие guns",enemies:"зомби zombies монстры monsters",donate:"робуксы robux donate donation gamepass",controls:bindings.flat()+" настройки settings",bus:"автобус",skins:"меимеи барс",station:"лобби lobby"};
+ const extra={mastery:"прокачка ствол опыт stattrak levels stats",bag:"рюкзак сумка инвентарь обмен вещи backpack inventory trade",sprint:"выносливость stamina скорость speed",codes:codes.flat()+" промокод промокоды бонусы купоны бонус bonus redeem promo gifts",items:loot.flat()+" лут loot",weapons:ammo+" оружие guns",enemies:"зомби zombies монстры monsters",donate:"робуксы robux donate donation gamepass",controls:bindings.flat()+" настройки settings",bus:"автобус",skins:"меимеи барс",station:"лобби lobby"};
  return [...Object.keys(articles),"all","codes","donate","saved"].map(id=>{
   const a=articles[id], name=norm(a?.title||special[id]);
   const words=norm([name,id,extra[id],a?.lead,a?.stats,a?.sections].flat(4).join(" "));

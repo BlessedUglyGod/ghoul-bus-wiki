@@ -165,3 +165,5 @@ dialog::backdrop{background:#05070bd9;backdrop-filter:blur(5px)}body:has(dialog[
 
 nav a[href$="/saved"]{display:none}
 @media(max-width:560px){nav a[href$="/saved"]{display:flex}}
+
+.inline{color:#f4c464;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#f4c46465}.inline:hover{color:#ffdf9b;text-decoration-color:currentColor}
