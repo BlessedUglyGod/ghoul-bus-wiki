@@ -1,0 +1,184 @@
+"use strict";
+const $=id=>document.getElementById(id);
+const special={
+ home:"Главная|Home", all:"Все статьи|All articles", codes:"Коды|Codes", donate:"Донат|Support", saved:"Избранное|Bookmarks"
+};
+const groups={guides:"Как играть|How to play",world:"Мир игры|Game world",gear:"Снаряжение|Equipment",arms:"Арсенал|Arsenal",community:"Сообщество|Community"};
+const featured=[
+ ["weapons","shotgun"],["enemies","BusCling"],["route","Depth"],["driver","DriverClose"],
+ ["bus","DepotBay","Автобус|Bus"],["items","OpenFull"],["skins","Leopard"],["shop","Hearse"]
+];
+const paths={
+ play:"M6 4l13 8-13 8z",search:"M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0m-2 6 6 6",
+ up:"M5 19 19 5M6 5h13v13",next:"M4 12h16m-7-7 7 7-7 7",x:"M5 5l14 14M5 19 19 5",
+ tag:"M6 3h12v18l-6-4-6 4z",ticket:"M2 5h20v5a2 2 0 0 0 0 4v5H2v-5a2 2 0 0 0 0-4zM15 5v2m0 4v2m0 4v2",
+ copy:"M9 9h12v12H9zM15 5V3H3v12h2",check:"M4 12l5 5L20 6",book:"M12 6C9 4 6 4 2 4v15c4 0 7 0 10 2 3-2 6-2 10-2V4c-4 0-7 0-10 2v15",
+ plus:"M3 12h18m-9 9V3",menu:"M3 5h18M3 12h18M3 19h18",box:"m12 2 10 5v10l-10 5-10-5V7zM2 7l10 5 10-5m-10 5v10",
+ heart:"M12 21 3 12A5.8 5.8 0 0 1 12 5a5.8 5.8 0 0 1 9 7z",
+ zoom:"M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0m-2 6 6 6M6 10h8m-4-4v8"
+};
+function icon(id,fill=false){return `<svg aria-hidden="true" class="icon" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" fill="${fill?"currentColor":"none"}"><path d="${paths[id]}"/></svg>`}
+function get(k){try{return localStorage.getItem("gb:"+k)}catch{return null}}
+function set(k,v){try{localStorage.setItem("gb:"+k,v)}catch{}}
+let lang=get("lang")==="en"?"en":"ru", page="home",timer,filter="all";
+const bookmarks=new Set((get("saved")||"").split(",").filter(x=>Object.hasOwn(articles,x)));
+const t=s=>{const a=String(s).split("|");return lang==="en"?(a[1]??a[0]):a[0]};
+const title=id=>t(articles[id]?.title||special[id]);
+const href=id=>"#"+lang+"/"+id;
+const link=(id,label,cls="")=>`<a class="${cls}" href="${href(id)}">${label||title(id)}</a>`;
+const action=(name,attr,label,cls="")=>`<button class="iconbtn ${cls}" ${attr} aria-label="${t(label)}" title="${t(label)}">${icon(name,cls==="marked")}</button>`;
+const brand=()=>link("home",'<img src="bus.svg" width="36" height="36" alt="">GHOUL BUS <b>WIKI</b>',"brand");
+const play=()=>`<a href="${gameLink}" target="_blank" rel="noopener" class="btn play" aria-label="${t("Играть в Roblox|Play on Roblox")}">${icon("play",true)}<span>${t("Играть|Play")}</span></a>`;
+function header(){
+ $("bar").innerHTML=`<div class="wrap top">${brand()}
+ <nav id="nav" aria-label="${t("Основное меню|Main menu")}">${["home","all","codes","donate","saved"].map(id=>link(id,title(id)+(id==="codes"?'<i>'+codes.length+'</i>':""),(page===id||articles[page]&&id==="all")?"here":"")).join("")}</nav>
+ <div class="tools">${page!=="home"?action("search","data-search","Поиск|Search"):""}${link("saved",icon("tag",page==="saved")+'<span class="sr">'+title("saved")+'</span>',"iconbtn saved")}
+ <div class="langs" role="group" aria-label="${t("Язык|Language")}">${["ru","en"].map(l=>`<a lang="${l}" aria-label="${l==="ru"?"Русский":"English"}" aria-current="${lang===l}" href="#${l}/${page}">${l.toUpperCase()}</a>`).join("")}</div>${play()}
+ <button id="toggle" class="iconbtn" aria-controls="nav" aria-expanded="false" aria-label="${t("Меню|Menu")}">${icon("menu")}</button></div></div>`;
+ $("foot").innerHTML=`<div class="wrap end">${brand()}<small>${t("Игра в альфе. Кадры из разных сборок.|Game in alpha. Images from different builds.")}</small><div>${link("controls")}${link("saved")}${link("codes")}${link("donate")}</div></div>`;
+}
+const heading=(s,other="")=>`<div class="heading"><h2>${t(s)}</h2>${other}</div>`;
+const arrowLink=(id,label)=>link(id,(label?t(label):title(id))+icon("next"),"more");
+const photo=(pic,alt,lazy=true)=>`<img src="assets/${pic}.jpg" alt="${alt}" ${lazy?'loading="lazy"':""} decoding="async">`;
+function home(){
+ return `<section class="hero">${photo("Depot","",false)}<div class="wrap"><div class="intro">
+ <div class="kicker"><span></span>${t("Вики по игре|Game wiki")} <i>/</i> Roblox <b>Alpha</b></div>
+ <h1>GHOUL <em>BUS</em></h1>
+ <p>${t("Накорми водителя, защити автобус и доживи до рассвета. Справочник по выживанию в Ghoul Bus.|Feed the driver, protect the bus and survive until dawn. Your field guide to Ghoul Bus.")}</p>
+ <button class="find" data-search>${icon("search")}${t("Поиск по вики…|Search the wiki…")}<kbd>/</kbd></button>
+ </div></div></section>
+ <div class="wrap home">
+ ${heading("Разделы вики|Explore the wiki",arrowLink("all"))}
+ <div class="cards">${featured.map(([id,pic,name],i)=>link(id,photo(pic,"",false)+`<span>${name?t(name):title(id)}</span>${icon("up")}`,"card "+id)).join("")}</div>
+ <div class="quick">${["start","controls","modes","crew"].map(id=>link(id,icon(id==="start"?"book":"next")+title(id))).join("")}</div>
+ ${heading("Бонусные коды|Bonus codes",arrowLink("codes","Как получить|How to claim"))}${vouchers()}
+ ${heading("Остановки|Stops",arrowLink("route"))}${rows(["station","gas","tunnel","depot"])}
+ </div>`;
+}
+function vouchers(){
+ return `<p class="state">${codesLive?t("Доступны на автовокзале|Available at the terminal"):t("В следующем обновлении игры. Ввод пока закрыт.|Coming in the next game update. Redemption is not open yet.")}</p><div class="vouchers">${codes.map(([code,bonus])=>`<div class="voucher">${icon("ticket")}<div><strong>${code}</strong><small>${t(bonus)}</small></div>${action("copy",'data-copy="'+code+'"',t("Скопировать|Copy")+" "+code)}</div>`).join("")}</div>`
+}
+function rows(ids){
+ return `<div class="rows">${ids.map(id=>link(id,(articles[id]?photo(articles[id].pic,""):icon("ticket"))+`<span>${title(id)}</span>${icon("next")}`)).join("")}</div>`;
+}
+const crumbs=()=>`<div class="crumb">${link("home")} <span> / </span> ${articles[page]?link("all")+" <span>/</span> ":""}${title(page)}</div>`;
+function chips(opts){return `<div class="chips">${opts.map(([v,s])=>`<button data-filter="${v}" aria-pressed="${filter===v}">${t(s)}</button>`).join("")}</div>`}
+function directory(){
+ if(page==="saved")return bookmarks.size?rows([...bookmarks]):`<div class="empty">${icon("tag")}<p>${t("Нажмите на закладку рядом с названием статьи, чтобы сохранить её в этом браузере.|Use the bookmark next to an article title to save it in this browser.")}</p>${arrowLink("all")}</div>`;
+ return chips([["all","Все|All"],...Object.entries(groups)])+Object.entries(groups).filter(([g])=>filter==="all"||g===filter).map(([g,s])=>heading(s)+rows(Object.keys(articles).filter(id=>articles[id].group===g))).join("")+(filter==="all"?heading("Бонусы|Extras")+rows(["codes","donate"]):"")
+}
+function codesPage(){
+ const steps=["Скопируйте код и запустите Ghoul Bus в Roblox.|Copy a code and launch Ghoul Bus on Roblox.","На автовокзале откройте «Коды» до отправления.|At the terminal, open Codes before departure.","Вставьте код и нажмите «Получить». Дождитесь подтверждения.|Paste the code, press Redeem and wait for confirmation.","При входе в рейс бонус поступит из игровой почты. Если рюкзак полон, осмотрите землю рядом с собой.|When you join a trip, the gift arrives through in-game mail. If your bag is full, check the ground near you."];
+ return vouchers()+`<div class="split"><article>${heading("Как получить награду|How to redeem")}<ol>${steps.map(s=>"<li>"+t(s)+"</li>").join("")}</ol>${play()}</article><aside class="pane"><h3>${t("Если код не сработал|Troubleshooting")}</h3><p>${t("Один код можно ввести один раз на аккаунт. Регистр букв не имеет значения. Проверьте написание и срок действия.|Each account can redeem a code once. Letter case does not matter. Check spelling and expiration.")}</p><p>${t("Если почта переполнена, сначала зайдите в рейс и получите старые подарки. Затем вернитесь на вокзал.|If the inbox is full, join a trip to collect your previous gifts, then return to the terminal.")}</p></aside></div>`
+}
+function support(){
+ return `<p class="lead">${t("Пропуски и платные наборы Ghoul Bus. Покупки за Robux проходят только в Roblox.|Ghoul Bus passes and paid bundles. All Robux purchases take place on Roblox.")}</p>`+(passes.length?'<div class="rows">'+passes.map(o=>`<a href="${o.url}" rel="noopener" target="_blank">${icon("heart")}<span>${t(o.name)}<small>${t(o.description)}</small></span>${o.price} Robux ${icon("up")}</a>`).join("")+'</div>':`<div class="empty">${icon("heart")}<h2>${t("Пропуски пока не объявлены|No passes announced yet")}</h2><p>${t("Цены и состав наборов появятся здесь после анонса. Снежного барса уже можно открыть за прохождение.|Prices and bundle contents will appear here after the announcement. You can already unlock the snow leopard by completing a trip.")}</p>${arrowLink("skins","Как получить MEIMEI|How to unlock MEIMEI")}</div>`)+heading("Без Robux|Free rewards")+rows(["codes","skins"])
+}
+
+function table(names,lines){
+ return `<div class="scroll"><table><thead><tr>${names.map(s=>"<th>"+t(s)+"</th>").join("")}</tr></thead><tbody>${lines.map(cells=>"<tr>"+cells.map(c=>"<td>"+c+"</td>").join("")+"</tr>").join("")}</tbody></table></div>`
+}
+function chart(){
+ if(page==="weapons")return chips([["all","Все|All"],...ammo.map((s,i)=>[String(i),s])])+table(["Название|Name","Урон|Damage","Ёмкость|Capacity","Дальность|Range"],guns.filter(g=>filter==="all"||String(g[2])===filter).map(([id,n,a,d,p,m,s,r])=>[link(id),damage(d,p),m||"—",r+" studs"]));
+ if(page==="items")return chips([["all","Все|All"],["heavy","Две руки|Two hands"],["food","Для водителя|For the driver"],["price","Ценности|Valuables"]])+table(["Предмет|Item","Монеты|Coins","Сытость|Hunger","Переноска|Carry"],loot.filter(([n,v,f,h,c])=>filter==="all"||filter==="heavy"&&h||filter==="price"&&c==="valuable"||filter==="food"&&f).map(([n,v,f,h])=>[t(n),v||"—",f?"+"+f:"—",h?t("Две руки|Two hands"):t("Рюкзак|Bag")]));
+ if(page==="controls")return table(["Клавиши|Keys","Геймпад|Gamepad","Действие|Action"],bindings.map(([k,p,s])=>["<kbd>"+t(k)+"</kbd>",t(p),t(s)]));
+ if(page==="enemies")return rows(["hitchhiker","inspector"]);
+ if(page==="route")return rows(["station","gas","tunnel","depot"]);
+ return "";
+}
+function figure(pic,label){return `<button class="figure" data-zoom="${pic}" aria-label="${t("Увеличить|Enlarge")} · ${label}">${photo(pic,label)}${icon("zoom")}</button>`}
+function article(a){
+ const marked=bookmarks.has(page);
+ return `<div class="split story"><article>
+ <div class="kicker"><span></span>${t(groups[a.group])}</div>
+ <div class="title"><h1>${title(page)}</h1>${action("tag","data-bookmark",marked?"Удалить из избранного|Remove bookmark":"В избранное|Bookmark",marked?"marked":"")}</div>
+ <p class="lead">${t(a.lead)}</p><div id="chart">${chart()}</div>
+ ${a.sections.map(([s,p,pic])=>`<h2>${t(s)}</h2><p>${t(p)}</p>${pic?figure(pic,t(s)):""}`).join("")}</article>
+ <aside><div class="pane info">${figure(a.pic,title(page))}<h3>${title(page)}</h3>
+ <dl>${a.stats.map(([k,v])=>`<div><dt>${t(k)}</dt><dd>${t(v)}</dd></div>`).join("")}</dl></div></aside>
+ </div>${heading("Читайте также|Related articles")}${rows(a.related)}`;
+}
+function draw(){
+ const a=articles[page];
+ const specialContent={codes:codesPage,donate:support,saved:directory,all:directory};
+ $("main").innerHTML=page==="home"?home():`<div class="wrap inner">${crumbs()}${a?article(a):"<h1>"+title(page)+"</h1><div id='chart'>"+specialContent[page]()+"</div>"}</div>`;
+}
+function render(){
+ let [l,id]=location.hash.slice(1).split("/");
+ if(!id&&l!=="ru"&&l!=="en")id=l;
+ if(l==="en"||l==="ru")lang=l;
+ const previous=page;
+ page=(Object.hasOwn(articles,id)||Object.hasOwn(special,id))?id:"home";
+ if(previous!==page)filter="all";
+ set("lang",lang);
+ document.documentElement.lang=lang;
+ document.title=(page==="home"?"":title(page)+" · ")+"Ghoul Bus Wiki";
+ document.querySelector('meta[name=description]').content=articles[page]?t(articles[page].lead):t("Вики Ghoul Bus в Roblox. Выживание, оружие, маршрут, противники и бонусные коды.|Ghoul Bus Wiki for Roblox. Survival, weapons, routes, enemies and bonus codes.");
+ $("finder").close();$("lightbox").close();$("notice").textContent="";
+ header();draw();
+ if(previous!==page){window.scrollTo(0,0);$("main").focus({preventScroll:true})}
+}
+function toast(msg){clearTimeout(timer);$("notice").textContent=t(msg);timer=setTimeout(()=>$("notice").textContent="",2400)}
+const norm=s=>String(s).toLowerCase().replaceAll("ё","е").replace(/[^\p{L}\p{N}]+/gu," ").trim();
+function matches(q){
+ const keys=norm(q).split(" ");
+ if(!keys[0])return ["start","controls","codes","weapons","route","driver"];
+ const extra={codes:codes.flat()+" промокод промокоды бонусы купоны бонус bonus redeem promo gifts",items:loot.flat()+" лут loot",weapons:ammo+" оружие guns",enemies:"зомби zombies монстры monsters",donate:"робуксы robux donate donation gamepass",controls:bindings.flat()+" настройки settings",bus:"автобус",skins:"меимеи барс",station:"лобби lobby"};
+ return [...Object.keys(articles),"all","codes","donate","saved"].map(id=>{
+  const a=articles[id], name=norm(a?.title||special[id]);
+  const words=norm([name,id,extra[id],a?.lead,a?.stats,a?.sections].flat(4).join(" "));
+  return [id,keys.reduce((sum,k)=>sum+(name.includes(k)?10:words.includes(k)?1:-999),0)]
+ }).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).map(x=>x[0])
+}
+function results(){
+ const ids=matches($("q").value);
+ $("results").innerHTML=ids.length?rows(ids):`<p>${t("Ничего не найдено. Попробуйте другое слово.|No matches. Try another keyword.")}</p>`
+}
+function find(){
+ const d=$("finder");
+ d.setAttribute("aria-label",t("Поиск по вики|Search the wiki"));
+ d.innerHTML=`<div class="query">${icon("search")}<input id="q" type="search" autocomplete="off" aria-label="${t("Поиск|Search")}" placeholder="${t("Поиск по вики…|Search the wiki…")}">${action("x","data-close","Закрыть|Close")}</div><div id="results"></div>`;
+ $("q").oninput=results;results();d.showModal();$("q").focus()
+}
+async function copy(code,b){
+ let done=false;
+ try{await navigator.clipboard.writeText(code);done=true}catch{
+  const el=document.createElement("textarea");el.value=code;el.style.position="fixed";el.style.top="0";el.style.opacity="0";document.body.append(el);el.select();
+  try{done=document.execCommand("copy")}catch{}el.remove();
+ }
+ if(done){b.innerHTML=icon("check");setTimeout(()=>b.innerHTML=icon("copy"),1600);toast("Код скопирован|Code copied")}
+ else{const r=document.createRange();r.selectNodeContents(b.parentElement.querySelector("strong"));const sel=window.getSelection();sel.removeAllRanges();sel.addRange(r);toast("Код выделен. Скопируйте его вручную.|Code selected. Copy it manually.")}
+}
+function menu(show){$("nav").classList.toggle("open",show);$("toggle").setAttribute("aria-expanded",String(show))}
+document.addEventListener("click",e=>{
+ const b=e.target.closest("a,button,dialog");
+ if(b?.id==="toggle")return menu(!$("nav").classList.contains("open"));
+ menu(false);
+ if(!b)return;
+ if(b.tagName==="A"){
+  if(b.closest("dialog"))b.closest("dialog").close();
+  if(b.hash===location.hash)window.scrollTo(0,0);
+  return
+ }
+ const d=b.dataset;
+ if(b.tagName==="DIALOG"){if(e.target===b)b.close();return}
+ if("close" in d)b.closest("dialog").close();
+ if("search" in d)find();
+ if(d.copy)copy(d.copy,b);
+ if(d.zoom){const lb=$("lightbox");lb.setAttribute("aria-label",title(page));lb.innerHTML=action("x","data-close","Закрыть|Close")+photo(d.zoom,b.querySelector("img").alt,false);lb.showModal()}
+ if("bookmark" in d){
+  const remove=bookmarks.delete(page);if(!remove)bookmarks.add(page);set("saved",[...bookmarks].join(","));draw();document.querySelector("[data-bookmark]").focus({preventScroll:true});toast(remove?"Закладка удалена|Bookmark removed":"Добавлено в избранное|Bookmarked")
+ }
+ if(d.filter){filter=d.filter;$("chart").innerHTML=page==="all"?directory():chart();document.querySelector(".chips [aria-pressed=true]").focus({preventScroll:true})}
+});
+document.addEventListener("keydown",e=>{
+ if(e.ctrlKey||e.metaKey||e.altKey)return;
+ if(e.key==="Escape")menu(false);
+ if($("finder").open){
+  const list=[...$("results").querySelectorAll("a")],i=list.indexOf(document.activeElement);
+  if(e.key==="Enter"&&document.activeElement===$("q")){e.preventDefault();list[0]?.click()}
+  if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();(list[i+(e.key==="ArrowDown"?1:-1)]||$("q")).focus()}
+ }else if(!document.querySelector("dialog[open]")&&(e.key==="/"||e.code==="Slash")){e.preventDefault();find()}
+});
+window.addEventListener("hashchange",render);
+render();
