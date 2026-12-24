@@ -204,7 +204,7 @@ document.addEventListener("keydown",e=>{
 window.addEventListener("hashchange",render);
 render();
 
-const prizeNames={"stew":"Тушёнка|Stew","bandage":"Бинт|Bandage","ammo_revolver":"Пистолетные патроны|Pistol rounds","ammo_shotgun":"Картечь|Buckshot","ammo_rifle":"Винтовочные патроны|Rifle rounds","pistol":"Пистолет|Pistol","smg":"Пистолет-пулемёт|SMG","shotgun":"Дробовик|Pump shotgun","sawedoff":"Обрез|Sawed-off","lever":"Рычажная винтовка|Lever rifle","elephant":"Слонобой|Elephant gun","axe":"Топор|Axe","crowbar":"Монтировка|Crowbar","revolver":"Револьвер|Revolver"};
+const prizeNames={"revive":"Возрождение экипажа|Team revive","stew":"Тушёнка|Stew","bandage":"Бинт|Bandage","ammo_revolver":"Пистолетные патроны|Pistol rounds","ammo_shotgun":"Картечь|Buckshot","ammo_rifle":"Винтовочные патроны|Rifle rounds","pistol":"Пистолет|Pistol","smg":"Пистолет-пулемёт|SMG","shotgun":"Дробовик|Pump shotgun","sawedoff":"Обрез|Sawed-off","lever":"Рычажная винтовка|Lever rifle","elephant":"Слонобой|Elephant gun","axe":"Топор|Axe","crowbar":"Монтировка|Crowbar","revolver":"Револьвер|Revolver"};
 
 function refreshCodes(){
  header();
