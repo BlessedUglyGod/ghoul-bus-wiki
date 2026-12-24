@@ -54,7 +54,12 @@ function home(){
  <div class="quick">${["start","controls","modes","crew"].map(id=>link(id,icon(id==="start"?"book":"next")+title(id))).join("")}</div>
  ${heading("Бонусные коды|Bonus codes",arrowLink("codes","Как получить|How to claim"))}${vouchers()}
  ${heading("Остановки|Stops",arrowLink("route"))}${rows(["station","gas","tunnel","depot"])}
+ ${heading("Владельцы|Owners")}${owners()}
  </div>`;
+}
+function owners(){
+ return `<div class="owners"><a href="https://www.roblox.com/users/796341905/profile" target="_blank" rel="noopener"><img src="assets/owner.png" width="112" height="112" alt="" loading="lazy" decoding="async"><span><strong>333PhantomLancer</strong><small>${t("Владелец. Профиль в Roblox|Owner. Roblox profile")}</small></span>${icon("up")}</a>
+ <div><img src="assets/co-owner.png" width="112" height="112" alt="${t("Фото совладельца|Co-owner photo")}" loading="lazy" decoding="async"><span><strong>${t("Совладелец|Co-owner")}</strong><small>Ghoul Bus</small></span></div></div>`;
 }
 function vouchers(){
  return `<p class="state">${feedDown?t("Нет связи. Список может быть неполным.|Offline. This list may be incomplete."):!codes.length?t("Сейчас активных кодов нет.|No codes are currently active."):codesLive?t("Доступны на автовокзале|Available at the terminal"):t("В следующем обновлении игры. Ввод пока закрыт.|Coming in the next game update. Redemption is not open yet.")}</p><div class="vouchers">${codes.map(([code,bonus,,end])=>`<div class="voucher">${icon("ticket")}<div><strong>${code}</strong><small>${t(bonus)}</small>${end?`<small>${t("До |Until ")}${new Date(end*1000).toLocaleString(lang==="ru"?"ru-RU":"en-US",{dateStyle:"short",timeStyle:"short"})}</small>`:""}</div>${action("copy",'data-copy="'+code+'"',t("Скопировать|Copy")+" "+code)}</div>`).join("")}</div>`
