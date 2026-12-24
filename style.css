@@ -167,3 +167,5 @@ nav a[href$="/saved"]{display:none}
 @media(max-width:560px){nav a[href$="/saved"]{display:flex}}
 
 .inline{color:#f4c464;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#f4c46465}.inline:hover{color:#ffdf9b;text-decoration-color:currentColor}
+
+.voucher>div{min-width:0;overflow-wrap:anywhere}.voucher strong{font-size:clamp(17px,1.7vw,23px)}

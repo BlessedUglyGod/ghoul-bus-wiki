@@ -5,8 +5,8 @@ const codes=[
  ["NIGHTSHIFT","1 бинт|1 bandage","health"],
  ["FOGBOUND","24 пистолетных патрона|24 pistol rounds","ammo"]
 ];
-// Set to true when the Roblox update containing the redemption window goes live.
-const codesLive=false;
+// Fallback until codes.json is loaded.
+let codesLive=false;
 const passes=[]; // {name:"RU|EN",description:"RU|EN",price:123,url:"https://www.roblox.com/game-pass/…"}
 const articles={};
 function entry(id,title,group,pic,lead,stats,sections,related){
@@ -123,7 +123,7 @@ entry("roles","Роли и команда|Roles and staff","community","Station"
 [["Кого можно встретить|Who you might meet","«Создатель» — титул владельца, «Команда» — администрации. Памятные титулы за совместную поездку можно носить и обычным пассажирам.|The owner wears the Creator title and admins can wear Team. Regular passengers can wear commemorative titles from a shared trip."],
 ["Пульт управления|Control desk","Команда следит за рейсами через служебное меню. Клавиша P открывает его только у сотрудников. Для ввода бонусного кода откройте раздел «Коды» на вокзале.|Staff use a dedicated menu to monitor trips. P is restricted to staff. For a bonus code, use the Codes menu at the terminal."]],"skins codes controls");
 const bindings=[
-["W A S D","Левый стик|Left stick","Идти|Move"],["Shift","L3","Бежать|Sprint"],["Space","A","Прыгнуть|Jump"],["E","X","Взять, открыть, починить, подтвердить готовность|Take, open, repair, ready up"],["V","Y","Второе действие|Secondary action"],["G","↓","Бросить вещь|Drop item"],["1–9","LB / RB","Выбрать предмет|Select item"],["Y / N","← / →","Голосовать|Vote"],["T","R3","Пропустить обучение|Skip tutorial"],["ЛКМ|LMB","RT","Стрелять|Fire"],["ПКМ|RMB","LT","Целиться|Aim"],["R","B","Перезарядить|Reload"],["F","↑","Осмотреть|Inspect"],["H","—",codesLive?"Бонусные коды на вокзале|Terminal bonus codes":"Бонусные коды на вокзале · в обновлении|Terminal bonus codes · next update"],["B","—","Рюкзак|Backpack"],["Tab","—","Кто в рейсе|Passenger list"],["M","—","Курсор|Cursor"],["L","Select","Настройки|Settings"],["I","—","Профиль|Profile"],["J","—","Гардероб|Wardrobe"],["U","—","Обновления|Updates"],["K","↓","Язык|Language"],["1–4","—","Выбрать рейс на вокзале|Choose a trip at the terminal"],["− / =","—","Число мест|Seat limit"],["0","—","Сложность|Difficulty"]
+["W A S D","Левый стик|Left stick","Идти|Move"],["Shift","L3","Бежать|Sprint"],["Space","A","Прыгнуть|Jump"],["E","X","Взять, открыть, починить, подтвердить готовность|Take, open, repair, ready up"],["V","Y","Второе действие|Secondary action"],["G","↓","Бросить вещь|Drop item"],["1–9","LB / RB","Выбрать предмет|Select item"],["Y / N","← / →","Голосовать|Vote"],["T","R3","Пропустить обучение|Skip tutorial"],["ЛКМ|LMB","RT","Стрелять|Fire"],["ПКМ|RMB","LT","Целиться|Aim"],["R","B","Перезарядить|Reload"],["F","↑","Осмотреть|Inspect"],["H","—","Бонусные коды на вокзале|Terminal bonus codes"],["B","—","Рюкзак|Backpack"],["Tab","—","Кто в рейсе|Passenger list"],["M","—","Курсор|Cursor"],["L","Select","Настройки|Settings"],["I","—","Профиль|Profile"],["J","—","Гардероб|Wardrobe"],["U","—","Обновления|Updates"],["K","↓","Язык|Language"],["1–4","—","Выбрать рейс на вокзале|Choose a trip at the terminal"],["− / =","—","Число мест|Seat limit"],["0","—","Сложность|Difficulty"]
 ];
 entry("controls","Управление|Controls","guides","Arrival",
 "Стандартные клавиши и кнопки геймпада. Если вы переназначили действие, используйте подсказку в самой игре.|Default keyboard and controller bindings. If you changed a binding, follow the in-game prompt.",

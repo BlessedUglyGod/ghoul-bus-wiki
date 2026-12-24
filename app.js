@@ -1,4 +1,5 @@
 "use strict";
+let feedVersion=-1,feedDown=false;
 const $=id=>document.getElementById(id);
 const special={
  home:"Главная|Home", all:"Все статьи|All articles", codes:"Коды|Codes", donate:"Донат|Support", saved:"Избранное|Bookmarks"
@@ -56,7 +57,7 @@ function home(){
  </div>`;
 }
 function vouchers(){
- return `<p class="state">${codesLive?t("Доступны на автовокзале|Available at the terminal"):t("В следующем обновлении игры. Ввод пока закрыт.|Coming in the next game update. Redemption is not open yet.")}</p><div class="vouchers">${codes.map(([code,bonus])=>`<div class="voucher">${icon("ticket")}<div><strong>${code}</strong><small>${t(bonus)}</small></div>${action("copy",'data-copy="'+code+'"',t("Скопировать|Copy")+" "+code)}</div>`).join("")}</div>`
+ return `<p class="state">${feedDown?t("Нет связи. Список может быть неполным.|Offline. This list may be incomplete."):!codes.length?t("Сейчас активных кодов нет.|No codes are currently active."):codesLive?t("Доступны на автовокзале|Available at the terminal"):t("В следующем обновлении игры. Ввод пока закрыт.|Coming in the next game update. Redemption is not open yet.")}</p><div class="vouchers">${codes.map(([code,bonus,,end])=>`<div class="voucher">${icon("ticket")}<div><strong>${code}</strong><small>${t(bonus)}</small>${end?`<small>${t("До |Until ")}${new Date(end*1000).toLocaleString(lang==="ru"?"ru-RU":"en-US",{dateStyle:"short",timeStyle:"short"})}</small>`:""}</div>${action("copy",'data-copy="'+code+'"',t("Скопировать|Copy")+" "+code)}</div>`).join("")}</div>`
 }
 function rows(ids){
  return `<div class="rows">${ids.map(id=>link(id,(articles[id]?photo(articles[id].pic,""):icon("ticket"))+`<span>${title(id)}</span>${icon("next")}`)).join("")}</div>`;
@@ -179,7 +180,7 @@ document.addEventListener("click",e=>{
  if(b.tagName==="DIALOG"){if(e.target===b)b.close();return}
  if("close" in d)b.closest("dialog").close();
  if("search" in d)find();
- if(d.copy)copy(d.copy,b);
+ if(d.copy){pruneExpired();if(codes.some(c=>c[0]===d.copy))copy(d.copy,b)}
  if(d.zoom){const lb=$("lightbox");lb.setAttribute("aria-label",title(page));lb.innerHTML=action("x","data-close","Закрыть|Close")+photo(d.zoom,b.querySelector("img").alt,false);lb.showModal()}
  if("bookmark" in d){
   const remove=bookmarks.delete(page);if(!remove)bookmarks.add(page);set("saved",[...bookmarks].join(","));draw();document.querySelector("[data-bookmark]").focus({preventScroll:true});toast(remove?"Закладка удалена|Bookmark removed":"Добавлено в избранное|Bookmarked")
@@ -197,3 +198,38 @@ document.addEventListener("keydown",e=>{
 });
 window.addEventListener("hashchange",render);
 render();
+
+const prizeNames={"stew":"Тушёнка|Stew","bandage":"Бинт|Bandage","ammo_revolver":"Пистолетные патроны|Pistol rounds","ammo_shotgun":"Картечь|Buckshot","ammo_rifle":"Винтовочные патроны|Rifle rounds","pistol":"Пистолет|Pistol","smg":"Пистолет-пулемёт|SMG","shotgun":"Дробовик|Pump shotgun","sawedoff":"Обрез|Sawed-off","lever":"Рычажная винтовка|Lever rifle","elephant":"Слонобой|Elephant gun","axe":"Топор|Axe","crowbar":"Монтировка|Crowbar","revolver":"Револьвер|Revolver"};
+
+function refreshCodes(){
+ header();
+ if(page==="home"||page==="codes")draw();
+ if($("finder").open)results();
+}
+function pruneExpired(){
+ const active=codes.filter(c=>!c[3]||c[3]*1000>Date.now());
+ if(active.length!==codes.length){codes.splice(0,codes.length,...active);refreshCodes()}
+}
+function applyFeed(feed){
+ if(!Number.isSafeInteger(feed.version)||feed.version<feedVersion||typeof feed.live!=="boolean"||!Array.isArray(feed.codes)||feed.codes.length>50)throw Error();
+ const next=feed.codes.map(([name,id,n,end])=>{
+  if(typeof name!=="string"||!/^[A-Z0-9_-]{3,24}$/.test(name)||!Object.hasOwn(prizeNames,id)||!Number.isSafeInteger(n)||n<1||n>480||!Number.isSafeInteger(end)||end<0||end>4102444800)throw Error();
+  return [name,prizeNames[id].split("|").map(s=>s+" × "+n).join("|"),id,end]
+ }).filter(c=>!c[3]||c[3]*1000>Date.now());
+ if(feed.version===feedVersion&&!feedDown)return;
+ feedVersion=feed.version;feedDown=false;codesLive=feed.live;codes.splice(0,codes.length,...next);refreshCodes()
+}
+async function syncCodes(){
+ if(document.hidden||location.protocol==="file:")return;
+ try{
+  const res=await fetch("codes.json?m="+Math.floor(Date.now()/60000),{cache:"no-store",signal:AbortSignal.timeout(12000)});
+  if(!res.ok)throw Error();
+  applyFeed(await res.json())
+ }catch{
+  if(!feedDown){feedDown=true;if(feedVersion<0)codes.splice(0);refreshCodes()}
+ }
+}
+syncCodes();
+setInterval(syncCodes,60000);
+setInterval(pruneExpired,1000);
+document.addEventListener("visibilitychange",()=>{pruneExpired();syncCodes()});
