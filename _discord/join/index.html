@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#101114">
+<meta property="og:title" content="Слушай вместе со мной в GhoulCloud">
+<meta property="og:description" content="Откроет GhoulCloud и подключит к сеансу. Нет приложения? Здесь же можно скачать.">
+<meta property="og:image" content="https://blesseduglygod.github.io/ghoul-bus-wiki/assets/GhoulCloud.jpg">
+<title>GhoulCloud</title>
+<link rel="icon" href="../../bus.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../style.css">
+<style>main{display:grid;place-items:center;min-height:100vh}.pane{max-width:560px;margin:24px}.pane h1{font-size:34px;margin-bottom:16px}.btn{margin:22px 0 8px}#get{margin-top:26px;padding-top:4px;border-top:1px solid var(--line)}</style>
+</head>
+<body>
+<main><div class="pane">
+<h1 data-en="Listen together">Слушать вместе</h1>
+<p id="say" data-en="Your friend invites you to listen together in GhoulCloud.">Друг зовёт тебя слушать вместе в GhoulCloud.</p>
+<a class="btn" id="open" href="#" data-en="Open GhoulCloud">Открыть GhoulCloud</a>
+<div id="get">
+<p data-en="Nothing opened? Then the app is not installed here yet. It is free, for Windows.">Ничего не открылось? Значит, приложения здесь ещё нет. Оно бесплатное, для Windows.</p>
+<p><a class="inline" href="../../#ghoulcloud" data-en="Download GhoulCloud">Скачать GhoulCloud</a></p>
+<p data-en="To sign in you also need an access code from the author, Telegram @bluntcell. After that press the invitation again.">Для входа ещё нужен код доступа от автора, Telegram @bluntcell. Потом нажми на приглашение ещё раз.</p>
+</div></div></main>
+<script>
+"use strict";
+const english=!/^(ru|uk|be|kk)/i.test(navigator.language||"ru");
+if(english){document.documentElement.lang="en";for(const e of document.querySelectorAll("[data-en]"))e.textContent=e.dataset.en}
+const code=(new URLSearchParams(location.search).get("secret")||"").toUpperCase();
+const open=document.getElementById("open");
+if(/^[A-Z0-9]{8}$/.test(code)&&/Windows/.test(navigator.userAgent)){
+ open.href="ghoulcloud://join/"+code;
+ location.href=open.href;
+}else{
+ open.remove();
+ if(!/Windows/.test(navigator.userAgent))document.getElementById("say").textContent=english?"Your friend invites you to listen together. GhoulCloud works on a computer with Windows, open this link there.":"Друг зовёт тебя слушать вместе. GhoulCloud работает на компьютере с Windows, открой эту ссылку там.";
+}
+</script>
+</body></html>
