@@ -2,7 +2,7 @@
 let feedVersion=-1,feedDown=false;
 const $=id=>document.getElementById(id);
 const special={
- home:"Главная|Home", all:"Все статьи|All articles", codes:"Коды|Codes", donate:"Донат|Support", saved:"Избранное|Bookmarks"
+ home:"Главная|Home", all:"Все статьи|All articles", codes:"Коды|Codes", donate:"Донат|Support", ghoulcloud:"GhoulCloud|GhoulCloud", saved:"Избранное|Bookmarks"
 };
 const groups={guides:"Как играть|How to play",world:"Мир игры|Game world",gear:"Снаряжение|Equipment",arms:"Арсенал|Arsenal",community:"Сообщество|Community"};
 const featured=[
@@ -11,7 +11,7 @@ const featured=[
 ];
 const paths={
  play:"M6 4l13 8-13 8z",search:"M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0m-2 6 6 6",
- up:"M5 19 19 5M6 5h13v13",next:"M4 12h16m-7-7 7 7-7 7",x:"M5 5l14 14M5 19 19 5",
+ down:"M12 3v13m-6-6 6 6 6-6M4 21h16",up:"M5 19 19 5M6 5h13v13",next:"M4 12h16m-7-7 7 7-7 7",x:"M5 5l14 14M5 19 19 5",
  tag:"M6 3h12v18l-6-4-6 4z",ticket:"M2 5h20v5a2 2 0 0 0 0 4v5H2v-5a2 2 0 0 0 0-4zM15 5v2m0 4v2m0 4v2",
  copy:"M9 9h12v12H9zM15 5V3H3v12h2",check:"M4 12l5 5L20 6",book:"M12 6C9 4 6 4 2 4v15c4 0 7 0 10 2 3-2 6-2 10-2V4c-4 0-7 0-10 2v15",
  plus:"M3 12h18m-9 9V3",menu:"M3 5h18M3 12h18M3 19h18",box:"m12 2 10 5v10l-10 5-10-5V7zM2 7l10 5 10-5m-10 5v10",
@@ -32,7 +32,7 @@ const brand=()=>link("home",'<img src="bus.svg" width="36" height="36" alt="">GH
 const play=()=>`<a href="${gameLink}" target="_blank" rel="noopener" class="btn play" aria-label="${t("Играть в Roblox|Play on Roblox")}">${icon("play",true)}<span>${t("Играть|Play")}</span></a>`;
 function header(){
  $("bar").innerHTML=`<div class="wrap top">${brand()}
- <nav id="nav" aria-label="${t("Основное меню|Main menu")}">${["home","all","codes","donate","saved"].map(id=>link(id,title(id)+(id==="codes"?'<i>'+codes.length+'</i>':""),(page===id||articles[page]&&id==="all")?"here":"")).join("")}</nav>
+ <nav id="nav" aria-label="${t("Основное меню|Main menu")}">${["home","all","codes","donate","ghoulcloud","saved"].map(id=>link(id,title(id)+(id==="codes"?'<i>'+codes.length+'</i>':""),(page===id||articles[page]&&id==="all")?"here":"")).join("")}</nav>
  <div class="tools">${page!=="home"?action("search","data-search","Поиск|Search"):""}${link("saved",icon("tag",page==="saved")+'<span class="sr">'+title("saved")+'</span>',"iconbtn saved")}
  <div class="langs" role="group" aria-label="${t("Язык|Language")}">${["ru","en"].map(l=>`<a lang="${l}" aria-label="${l==="ru"?"Русский":"English"}" aria-current="${lang===l}" href="#${l}/${page}">${l.toUpperCase()}</a>`).join("")}</div>${play()}
  <button id="toggle" class="iconbtn" aria-controls="nav" aria-expanded="false" aria-label="${t("Меню|Menu")}">${icon("menu")}</button></div></div>`;
@@ -81,6 +81,21 @@ function support(){
  return `<p class="lead">${t("Пропуски и платные наборы Ghoul Bus. Покупки за Robux проходят только в Roblox.|Ghoul Bus passes and paid bundles. All Robux purchases take place on Roblox.")}</p>`+(passes.length?'<div class="rows">'+passes.map(o=>`<a href="${o.url}" rel="noopener" target="_blank">${icon("heart")}<span>${t(o.name)}<small>${t(o.description)}</small></span>${o.price} Robux ${icon("up")}</a>`).join("")+'</div>':`<div class="empty">${icon("heart")}<h2>${t("Пропуски пока не объявлены|No passes announced yet")}</h2><p>${t("Цены и состав наборов появятся здесь после анонса. Снежного барса уже можно открыть за прохождение.|Prices and bundle contents will appear here after the announcement. You can already unlock the snow leopard by completing a trip.")}</p>${arrowLink("skins","Как получить MEIMEI|How to unlock MEIMEI")}</div>`)+heading("Без Robux|Free rewards")+rows(["codes","skins"])
 }
 
+function ghoulcloud(){
+ const repo="https://github.com/BlessedUglyGod/ghoulcloud";
+ const can=["Лайки, плейлисты и поиск SoundCloud, а ещё музыка с компьютера.|SoundCloud likes, playlists and search, plus music from your PC.","Очередь, перемешивание, повтор и клавиши музыки на клавиатуре.|Queue, shuffle, repeat and media keys.","Свой цвет, градиенты и переливание RGB.|Your own color, gradients and RGB flow.","Статус в Discord со своей кнопкой, по желанию.|Optional Discord status with your own button."];
+ const steps=["Скачайте архив и распакуйте его в любую папку.|Download the archive and unpack it into any folder.","Запустите GhoulCloud.exe. Windows может предупредить о неизвестном издателе: у программы нет платной подписи.|Run GhoulCloud.exe. Windows may warn about an unknown publisher: the app has no paid signature.","Файлы с компьютера играют сразу. Для SoundCloud нужен код приглашения.|Files from your PC play right away. SoundCloud needs an invitation code."];
+ return `<p class="lead">${t("Музыкальный плеер для Windows от владельца Ghoul Bus. Бесплатный.|A free music player for Windows from the owner of Ghoul Bus.")}</p>
+ <div class="split"><article><a class="btn" href="${repo}/releases/latest/download/GhoulCloud_Windows_x64.zip">${icon("down")}<span>${t("Скачать для Windows|Download for Windows")}</span></a>
+ ${figure("GhoulCloud",t("Окно GhoulCloud, названия треков вымышлены|The GhoulCloud window, track names are made up"))}
+ <h2>${t("Что умеет|Features")}</h2><ul>${can.map(s=>"<li>"+t(s)+"</li>").join("")}</ul>
+ <h2>${t("Как начать|Getting started")}</h2><ol>${steps.map(s=>"<li>"+t(s)+"</li>").join("")}</ol></article>
+ <aside class="pane"><h3>${t("Нужно приглашение|Invitation needed")}</h3><p>${t("Скачать может каждый, но войти в аккаунт SoundCloud пока можно только по коду приглашения. Попросить код можно у автора.|Anyone can download the app, but signing in with SoundCloud needs an invitation code for now. Ask the author for one.")}</p>
+ <p>Telegram: <a class="inline" href="https://t.me/bluntcell" target="_blank" rel="noopener">@bluntcell</a><br>Discord: <b>bluntcell</b></p>
+ <p><a class="inline" href="${repo}/releases" target="_blank" rel="noopener">${t("Что нового|What's new")}</a> · <a class="inline" href="${repo}" target="_blank" rel="noopener">${t("Исходный код|Source code")}</a></p>
+ <p>${t("Неофициальное приложение. Не связано с SoundCloud и не одобрено этой компанией.|Unofficial app. Not affiliated with or endorsed by SoundCloud.")}</p></aside></div>`
+}
+
 function table(names,lines){
  return `<div class="scroll"><table><thead><tr>${names.map(s=>"<th>"+t(s)+"</th>").join("")}</tr></thead><tbody>${lines.map(cells=>"<tr>"+cells.map(c=>"<td>"+c+"</td>").join("")+"</tr>").join("")}</tbody></table></div>`
 }
@@ -121,7 +136,7 @@ function article(a){
 }
 function draw(){
  const a=articles[page];
- const specialContent={codes:codesPage,donate:support,saved:directory,all:directory};
+ const specialContent={codes:codesPage,donate:support,ghoulcloud,saved:directory,all:directory};
  $("main").innerHTML=page==="home"?home():`<div class="wrap inner">${crumbs()}${a?article(a):"<h1>"+title(page)+"</h1><div id='chart'>"+specialContent[page]()+"</div>"}</div>`;
 }
 function render(){
@@ -144,8 +159,8 @@ const norm=s=>String(s).toLowerCase().replaceAll("ё","е").replace(/[^\p{L}\p{N
 function matches(q){
  const keys=norm(q).split(" ");
  if(!keys[0])return ["start","controls","codes","weapons","route","driver"];
- const extra={mastery:"прокачка ствол опыт stattrak levels stats",bag:"рюкзак сумка инвентарь обмен вещи backpack inventory trade",sprint:"выносливость stamina скорость speed",codes:codes.flat()+" промокод промокоды бонусы купоны бонус bonus redeem promo gifts",items:loot.flat()+" лут loot",weapons:ammo+" оружие guns",enemies:"зомби zombies монстры monsters",donate:"робуксы robux donate donation gamepass",controls:bindings.flat()+" настройки settings",bus:"автобус",skins:"меимеи барс",station:"лобби lobby"};
- return [...Object.keys(articles),"all","codes","donate","saved"].map(id=>{
+ const extra={mastery:"прокачка ствол опыт stattrak levels stats",bag:"рюкзак сумка инвентарь обмен вещи backpack inventory trade",sprint:"выносливость stamina скорость speed",codes:codes.flat()+" промокод промокоды бонусы купоны бонус bonus redeem promo gifts",items:loot.flat()+" лут loot",weapons:ammo+" оружие guns",enemies:"зомби zombies монстры monsters",donate:"робуксы robux donate donation gamepass",controls:bindings.flat()+" настройки settings",bus:"автобус",skins:"меимеи барс",ghoulcloud:"музыка плеер скачать приложение гульклауд music player download app soundcloud",station:"лобби lobby"};
+ return [...Object.keys(articles),"all","codes","donate","ghoulcloud","saved"].map(id=>{
   const a=articles[id], name=norm(a?.title||special[id]);
   const words=norm([name,id,extra[id],a?.lead,a?.stats,a?.sections].flat(4).join(" "));
   return [id,keys.reduce((sum,k)=>sum+(name.includes(k)?10:words.includes(k)?1:-999),0)]
