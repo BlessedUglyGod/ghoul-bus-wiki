@@ -85,14 +85,15 @@ function ghoulcloud(){
  const repo="https://github.com/BlessedUglyGod/ghoulcloud";
  const can=["Лайки, плейлисты и поиск SoundCloud, а ещё музыка с компьютера.|SoundCloud likes, playlists and search, plus music from your PC.","Очередь, перемешивание, повтор и клавиши музыки на клавиатуре.|Queue, shuffle, repeat and media keys.","Свой цвет, градиенты и переливание RGB.|Your own color, gradients and RGB flow.","Статус в Discord со своей кнопкой, по желанию.|Optional Discord status with your own button."];
  const steps=["Скачайте архив и распакуйте его в любую папку.|Download the archive and unpack it into any folder.","Запустите GhoulCloud.exe. Windows может предупредить о неизвестном издателе: у программы нет платной подписи.|Run GhoulCloud.exe. Windows may warn about an unknown publisher: the app has no paid signature.","Файлы с компьютера играют сразу. Для SoundCloud нужен код приглашения.|Files from your PC play right away. SoundCloud needs an invitation code."];
- return `<p class="lead">${t("Музыкальный плеер для Windows от владельца Ghoul Bus. Бесплатный.|A free music player for Windows from the owner of Ghoul Bus.")}</p>
+ return `<p class="lead">${t("Бесплатный музыкальный плеер для Windows от владельца Ghoul Bus. Закрытый тест: вход в SoundCloud только по приглашению.|A free music player for Windows from the owner of Ghoul Bus. Closed test: SoundCloud sign-in is by invitation only.")}</p>
  <div class="split"><article><a class="btn" href="${repo}/releases/latest/download/GhoulCloud_Windows_x64.zip">${icon("down")}<span>${t("Скачать для Windows|Download for Windows")}</span></a>
+ <p><a class="inline" href="${repo}" target="_blank" rel="noopener">${t("Исходный код на GitHub|Source code on GitHub")}</a></p>
  ${figure("GhoulCloud",t("Окно GhoulCloud, названия треков вымышлены|The GhoulCloud window, track names are made up"))}
  <h2>${t("Что умеет|Features")}</h2><ul>${can.map(s=>"<li>"+t(s)+"</li>").join("")}</ul>
  <h2>${t("Как начать|Getting started")}</h2><ol>${steps.map(s=>"<li>"+t(s)+"</li>").join("")}</ol></article>
- <aside class="pane"><h3>${t("Нужно приглашение|Invitation needed")}</h3><p>${t("Скачать может каждый, но войти в аккаунт SoundCloud пока можно только по коду приглашения. Попросить код можно у автора.|Anyone can download the app, but signing in with SoundCloud needs an invitation code for now. Ask the author for one.")}</p>
+ <aside class="pane"><h3>${t("Нужно приглашение|Invitation needed")}</h3><p>${t("Это не публичный сервис. Код приглашения можно попросить у автора, чтобы протестировать приложение. Доступ временный, автор может его отозвать.|This is not a public service. You can ask the author for an invitation code to test the app. Access is temporary and can be withdrawn.")}</p>
  <p>Telegram: <a class="inline" href="https://t.me/bluntcell" target="_blank" rel="noopener">@bluntcell</a><br>Discord: <b>bluntcell</b></p>
- <p><a class="inline" href="${repo}/releases" target="_blank" rel="noopener">${t("Что нового|What's new")}</a> · <a class="inline" href="${repo}" target="_blank" rel="noopener">${t("Исходный код|Source code")}</a></p>
+ <p><a class="inline" href="${repo}/releases" target="_blank" rel="noopener">${t("Что нового|What's new")}</a></p>
  <p>${t("Неофициальное приложение. Не связано с SoundCloud и не одобрено этой компанией.|Unofficial app. Not affiliated with or endorsed by SoundCloud.")}</p></aside></div>`
 }
 
