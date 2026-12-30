@@ -6,8 +6,9 @@ const special={
 };
 const groups={guides:"Как играть|How to play",world:"Мир игры|Game world",gear:"Снаряжение|Equipment",arms:"Арсенал|Arsenal",community:"Сообщество|Community"};
 const featured=[
- ["weapons","shotgun"],["enemies","BusCling"],["route","Depth"],["driver","DriverClose"],
- ["bus","DepotBay","Автобус|Bus"],["items","OpenFull"],["skins","Leopard"],["shop","Hearse"]
+ ["winter","WinterBus"],["modes","Storm","Рейсы|Trips"],["classes","DepotWave12"],["weapons","shotgun"],
+ ["enemies","BusCling"],["busparts","BusCarbon"],["repair","Workshop","Ремонт|Repair"],["currency","Hearse","Валюты|Currencies"],
+ ["route","Depth"],["finds","SafeOpen","Находки|Finds"],["driver","DriverClose"],["skins","Leopard"]
 ];
 const paths={
  play:"M6 4l13 8-13 8z",search:"M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0m-2 6 6 6",
@@ -36,7 +37,7 @@ function header(){
  <div class="tools">${page!=="home"?action("search","data-search","Поиск|Search"):""}${link("saved",icon("tag",page==="saved")+'<span class="sr">'+title("saved")+'</span>',"iconbtn saved")}
  <div class="langs" role="group" aria-label="${t("Язык|Language")}">${["ru","en"].map(l=>`<a lang="${l}" aria-label="${l==="ru"?"Русский":"English"}" aria-current="${lang===l}" href="#${l}/${page}">${l.toUpperCase()}</a>`).join("")}</div>${play()}
  <button id="toggle" class="iconbtn" aria-controls="nav" aria-expanded="false" aria-label="${t("Меню|Menu")}">${icon("menu")}</button></div></div>`;
- $("foot").innerHTML=`<div class="wrap end">${brand()}<small>${t("Игра в альфе. Кадры из разных сборок.|Game in alpha. Images from different builds.")}</small><div>${link("controls")}${link("saved")}${link("codes")}${link("donate")}</div></div>`;
+ $("foot").innerHTML=`<div class="wrap end">${brand()}<small>${t("Игра в альфе. Кадры из разных сборок. Справочник сверен с обновлением |Game in alpha. Images from different builds. Guide checked against update ")+wikiVersion}</small><div>${link("controls")}${link("saved")}${link("codes")}${link("donate")}</div></div>`;
 }
 const heading=(s,other="")=>`<div class="heading"><h2>${t(s)}</h2>${other}</div>`;
 const arrowLink=(id,label)=>link(id,(label?t(label):title(id))+icon("next"),"more");
@@ -53,7 +54,7 @@ function home(){
  <div class="cards">${featured.map(([id,pic,name],i)=>link(id,photo(pic,"",false)+`<span>${name?t(name):title(id)}</span>${icon("up")}`,"card "+id)).join("")}</div>
  <div class="quick">${["start","controls","modes","crew"].map(id=>link(id,icon(id==="start"?"book":"next")+title(id))).join("")}</div>
  ${heading("Бонусные коды|Bonus codes",arrowLink("codes","Как получить|How to claim"))}${vouchers()}
- ${heading("Остановки|Stops",arrowLink("route"))}${rows(["station","gas","tunnel","depot"])}
+ ${heading("Остановки|Stops",arrowLink("route"))}${rows(["station","gas","checkpoint","tunnel","depot","motel"])}
  ${heading("Владельцы|Owners")}${owners()}
  </div>`;
 }
@@ -74,11 +75,11 @@ function directory(){
  return chips([["all","Все|All"],...Object.entries(groups)])+Object.entries(groups).filter(([g])=>filter==="all"||g===filter).map(([g,s])=>heading(s)+rows(Object.keys(articles).filter(id=>articles[id].group===g))).join("")+(filter==="all"?heading("Бонусы|Extras")+rows(["codes","donate"]):"")
 }
 function codesPage(){
- const steps=["Скопируйте код и запустите Ghoul Bus в Roblox.|Copy a code and launch Ghoul Bus on Roblox.","До отправления нажмите «Коды» на автовокзале. На клавиатуре можно нажать H.|Before departure, select Codes at the terminal or press H on your keyboard.","Вставьте код и нажмите «Получить». Дождитесь подтверждения.|Paste the code, press Redeem and wait for confirmation.","При входе в рейс бонус поступит из игровой почты. Если рюкзак полон, осмотрите землю рядом с собой.|When you join a trip, the gift arrives through in-game mail. If your bag is full, check the ground near you."];
+ const steps=["Скопируйте код и запустите Ghoul Bus в Roblox.|Copy a code and launch Ghoul Bus on Roblox.","До отправления откройте магазин на автовокзале, вкладка «Коды». На клавиатуре можно нажать H.|Before departure, open the Codes tab in the terminal shop or press H on your keyboard.","Вставьте код и нажмите «Получить». Дождитесь подтверждения.|Paste the code, press Redeem and wait for confirmation.","При входе в рейс бонус поступит из игровой почты. Если рюкзак полон, осмотрите землю рядом с собой.|When you join a trip, the gift arrives through in-game mail. If your bag is full, check the ground near you."];
  return vouchers()+`<div class="split"><article>${heading("Как получить награду|How to redeem")}<ol>${steps.map(s=>"<li>"+t(s)+"</li>").join("")}</ol>${play()}</article><aside class="pane"><h3>${t("Если код не сработал|Troubleshooting")}</h3><p>${t("Один код можно ввести один раз на аккаунт. Регистр букв не имеет значения. Проверьте написание и срок действия.|Each account can redeem a code once. Letter case does not matter. Check spelling and expiration.")}</p><p>${t("Если почта переполнена, сначала зайдите в рейс и получите старые подарки. Затем вернитесь на вокзал.|If the inbox is full, join a trip to collect your previous gifts, then return to the terminal.")}</p></aside></div>`
 }
 function support(){
- return `<p class="lead">${t("Пропуски и платные наборы Ghoul Bus. Покупки за Robux проходят только в Roblox.|Ghoul Bus passes and paid bundles. All Robux purchases take place on Roblox.")}</p>`+(passes.length?'<div class="rows">'+passes.map(o=>`<a href="${o.url}" rel="noopener" target="_blank">${icon("heart")}<span>${t(o.name)}<small>${t(o.description)}</small></span>${o.price} Robux ${icon("up")}</a>`).join("")+'</div>':`<div class="empty">${icon("heart")}<h2>${t("Пропуски пока не объявлены|No passes announced yet")}</h2><p>${t("Цены и состав наборов появятся здесь после анонса. Снежного барса уже можно открыть за прохождение.|Prices and bundle contents will appear here after the announcement. You can already unlock the snow leopard by completing a trip.")}</p>${arrowLink("skins","Как получить MEIMEI|How to unlock MEIMEI")}</div>`)+heading("Без Robux|Free rewards")+rows(["codes","skins"])
+ return `<p class="lead">${t("Всё, что помогает в рейсе, можно получить бесплатно за победы. Покупки за Robux только ускоряют это и проходят только в Roblox.|Everything that helps on a trip can be earned for free by winning. Robux purchases are only a shortcut and take place on Roblox.")}</p>`+heading("Без Robux|Free rewards")+rows(["currency","classes","codes","skins"])+heading("Пассы|Passes")+'<div class="rows">'+passes.map(o=>`<a href="${o.url}" rel="noopener" target="_blank">${icon("heart")}<span>${t(o.name)}<small>${t(o.description)}</small></span>${o.price} Robux ${icon("up")}</a>`).join("")+`</div><p>${t("Пассы складываются, но бесплатных попыток не больше трёх на экипаж за рейс. Разовое возрождение команды стоит 8 жетонов или 25 Robux. Пасс можно купить в подарок другу на вокзале, только за Robux.|Passes stack, but a crew gets no more than three free revives per trip. A single team revive costs 8 tokens or 25 Robux. You can buy a pass as a gift for a friend at the terminal, for Robux only.")}</p>`
 }
 
 function ghoulcloud(){
@@ -103,18 +104,17 @@ function table(names,lines){
 }
 function chart(){
  if(page==="weapons")return chips([["all","Все|All"],...ammo.map((s,i)=>[String(i),s])])+table(["Название|Name","Урон|Damage","Ёмкость|Capacity","Дальность|Range"],guns.filter(g=>filter==="all"||String(g[2])===filter).map(([id,n,a,d,p,m,s,r])=>[link(id),damage(d,p),m||"—",r+" studs"]));
- if(page==="items")return chips([["all","Все|All"],["heavy","Две руки|Two hands"],["food","Для водителя|For the driver"],["price","Ценности|Valuables"]])+table(["Предмет|Item","Монеты|Coins","Сытость|Hunger","Переноска|Carry"],loot.filter(([n,v,f,h,c])=>filter==="all"||filter==="heavy"&&h||filter==="price"&&c==="valuable"||filter==="food"&&f).map(([n,v,f,h])=>[t(n),v||"—",f?"+"+f:"—",h?t("Две руки|Two hands"):t("Рюкзак|Bag")]));
+ if(page==="items")return chips([["all","Все|All"],["heavy","Две руки|Two hands"],["food","Для водителя|For the driver"],["price","Ценности|Valuables"]])+table(["Предмет|Item","Клыки|Fangs","Сытость|Hunger","Переноска|Carry"],loot.filter(([n,v,f,h,c])=>filter==="all"||filter==="heavy"&&h||filter==="price"&&c==="valuable"||filter==="food"&&f).map(([n,v,f,h])=>[t(n),v||"—",f?"+"+f:"—",h?t("Две руки|Two hands"):t("Рюкзак|Bag")]));
  if(page==="controls")return table(["Клавиши|Keys","Геймпад|Gamepad","Действие|Action"],bindings.map(([k,p,s])=>["<kbd>"+t(k)+"</kbd>",t(p),t(s)]));
- if(page==="enemies")return rows(["hitchhiker","inspector"]);
- if(page==="route")return rows(["station","gas","tunnel","depot"]);
- return "";
+ const list=page==="enemies"?rows(["hitchhiker","inspector"]):page==="route"?rows(["station","gas","checkpoint","tunnel","depot","motel"]):"";
+ return list+(Object.hasOwn(tables,page)?tables[page].map(([name,cols,lines])=>`<h3 class="caption">${t(name)}</h3>`+table(cols,lines.map(cells=>cells.map(t)))).join(""):"");
 }
 function figure(pic,label){return `<button class="figure" data-zoom="${pic}" aria-label="${t("Увеличить|Enlarge")} · ${label}">${photo(pic,label)}${icon("zoom")}</button>`}
 function paragraph(str){
  const dictionary=lang==="en"?{
- "driver":"driver","backpack":"bag","Inspector":"inspector","Hitchhiker":"hitchhiker","gas station":"gas","terminal":"station","depot":"depot","revolver":"revolver","lever rifle":"lever","elephant gun":"elephant","shotgun":"shotgun","tunnel":"tunnel","roof coffin":"cargo","crew":"crew","shop":"shop","wardrobe":"skins","settings":"controls","Intro":"modes","Night Shift":"modes","Last Trip":"modes"
+ "driver":"driver","backpack":"bag","Inspector":"inspector","Hitchhiker":"hitchhiker","gas station":"gas","terminal":"station","depot":"depot","revolver":"revolver","lever rifle":"lever","elephant gun":"elephant","shotgun":"shotgun","tunnel":"tunnel","roof coffin":"cargo","crew":"crew","shop":"shop","wardrobe":"skins","settings":"controls","Intro":"modes","Night Shift":"modes","Last Trip":"modes","Checkpoint":"checkpoint","Black Market":"market","gold fangs":"currency","tokens":"currency","snowflakes":"winter","Brute":"enemies","supercharger":"busparts","windshield":"repair","Endless":"endless","Infinity":"infinity"
  }:{
- "водитель":"driver","водителю":"driver","водителя":"driver","рюкзак":"bag","рюкзаку":"bag","рюкзаке":"bag","Контролёр":"inspector","Контролёра":"inspector","Попутчик":"hitchhiker","Попутчика":"hitchhiker","заправка":"gas","заправке":"gas","автовокзал":"station","автовокзале":"station","депо":"depot","револьвер":"revolver","револьвера":"revolver","рычажная винтовка":"lever","слонобой":"elephant","слонобоя":"elephant","дробовик":"shotgun","тоннель":"tunnel","тоннеле":"tunnel","гроб":"cargo","экипаж":"crew","лавке":"shop","гардероб":"skins","гардеробе":"skins","настройках":"controls","Интро":"modes","Ночная смена":"modes","Последний рейс":"modes"
+ "водитель":"driver","водителю":"driver","водителя":"driver","рюкзак":"bag","рюкзаку":"bag","рюкзаке":"bag","Контролёр":"inspector","Контролёра":"inspector","Попутчик":"hitchhiker","Попутчика":"hitchhiker","заправка":"gas","заправке":"gas","автовокзал":"station","автовокзале":"station","депо":"depot","револьвер":"revolver","револьвера":"revolver","рычажная винтовка":"lever","слонобой":"elephant","слонобоя":"elephant","дробовик":"shotgun","тоннель":"tunnel","тоннеле":"tunnel","гроб":"cargo","экипаж":"crew","лавке":"shop","гардероб":"skins","гардеробе":"skins","настройках":"controls","Интро":"modes","Ночная смена":"modes","Последний рейс":"modes","контрольном пункте":"checkpoint","контрольный пункт":"checkpoint","чёрном рынке":"market","чёрного рынка":"market","золотые клыки":"currency","золотых клыка":"currency","золотой клык":"currency","жетонов":"currency","жетоны":"currency","снежинки":"winter","Туша":"enemies","Тушу":"enemies","суперчарджер":"busparts","лобовое стекло":"repair","Endless":"endless","Infinity":"infinity"
  };
  const terms=new Map(Object.entries(dictionary).map(([k,v])=>[k.toLowerCase(),v]));
  const used=new Set([page]);
@@ -161,10 +161,10 @@ const norm=s=>String(s).toLowerCase().replaceAll("ё","е").replace(/[^\p{L}\p{N
 function matches(q){
  const keys=norm(q).split(" ");
  if(!keys[0])return ["start","controls","codes","weapons","route","driver"];
- const extra={mastery:"прокачка ствол опыт stattrak levels stats",bag:"рюкзак сумка инвентарь обмен вещи backpack inventory trade",sprint:"выносливость stamina скорость speed",codes:codes.flat()+" промокод промокоды бонусы купоны бонус bonus redeem promo gifts",items:loot.flat()+" лут loot",weapons:ammo+" оружие guns",enemies:"зомби zombies монстры monsters",donate:"робуксы robux donate donation gamepass",controls:bindings.flat()+" настройки settings",bus:"автобус",skins:"меимеи барс",ghoulcloud:"музыка плеер скачать приложение гульклауд music player download app soundcloud",station:"лобби lobby"};
+ const extra={mastery:"прокачка ствол опыт stattrak levels stats",bag:"рюкзак сумка инвентарь обмен вещи backpack inventory trade",sprint:"выносливость stamina скорость speed",codes:codes.flat()+" промокод промокоды бонусы купоны бонус bonus redeem promo gifts",items:loot.flat()+" лут loot",weapons:ammo+" оружие guns",enemies:"зомби zombies монстры monsters",donate:"робуксы robux donate donation gamepass",controls:bindings.flat()+" настройки settings",bus:"автобус",skins:"меимеи барс",ghoulcloud:"музыка плеер скачать приложение гульклауд music player download app soundcloud",station:"лобби lobby",currency:"монеты деньги валюта валюты coins money gold",winter:"новый год рождество ивент christmas new year event",modes:"режим режимы сложность modes difficulty",classes:"класс class build",busparts:"тюнинг прокачка апгрейд двигатель tuning upgrade",repair:"починка чинить прокачка fix",market:"торговец trader блэк маркет",finds:"зелье зелья крест бомба гранаты potions gadgets loot"};
  return [...Object.keys(articles),"all","codes","donate","ghoulcloud","saved"].map(id=>{
   const a=articles[id], name=norm(a?.title||special[id]);
-  const words=norm([name,id,extra[id],a?.lead,a?.stats,a?.sections].flat(4).join(" "));
+  const words=norm([name,id,extra[id],a?.lead,a?.stats,a?.sections,Object.hasOwn(tables,id)?tables[id]:""].flat(6).join(" "));
   return [id,keys.reduce((sum,k)=>sum+(name.includes(k)?10:words.includes(k)?1:-999),0)]
  }).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).map(x=>x[0])
 }

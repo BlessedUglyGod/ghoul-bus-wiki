@@ -174,3 +174,4 @@ nav a[href$="/saved"]{display:none}
 .owners a:hover{border-color:var(--gold)}.owners img{width:112px;height:112px;flex:none;object-fit:cover;border-radius:50%;background:#2a2e35}.owners span{min-width:0;overflow-wrap:anywhere}
 .owners strong{display:block;font:650 clamp(19px,1.9vw,25px)/1.2 var(--head)}.owners small{color:var(--muted);font-size:14px}.owners .icon{margin-left:auto;color:var(--gold)}
 @media(max-width:740px){.owners{grid-template-columns:1fr;gap:12px}.owners>*{padding:14px;gap:14px}.owners img{width:80px;height:80px}}
+.caption{font-size:20px;margin:26px 0 12px}.scroll+.caption,.rows+.caption{margin-top:28px}
